@@ -20,7 +20,8 @@ from .ingest import garmin
 app = FastAPI(title="Pacelab API", version="1.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    # dev server, plus the iOS app (Capacitor serves its bundled page from capacitor://localhost)
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "capacitor://localhost"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -267,3 +268,13 @@ async def import_fit(files: list[UploadFile] = File(...)) -> dict:
 def recompute() -> dict:
     _recompute(full=True)
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- built web app
+# After `npm run build`, serve the app from here too: one process, one port (used by `npm run serve`).
+# Mounted last so every /api route above takes precedence.
+_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if _DIST.is_dir():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=_DIST, html=True), name="web")

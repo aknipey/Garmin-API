@@ -1,0 +1,54 @@
+# Builds an unsigned Pacelab.ipa on GitHub's macOS runner. Sideloadly signs it with your Apple ID when installing.
+# Run it from the Actions tab → "iOS app" → Run workflow, then download the Pacelab-ipa artifact.
+name: iOS app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copy into the iOS project and install pods
+        run: npx cap sync ios
+
+      - name: Compile (unsigned)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry Pacelab.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pacelab-ipa
+          path: frontend/Pacelab.ipa
+          retention-days: 14

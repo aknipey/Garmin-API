@@ -1,0 +1,6 @@
+{
+  "appId": "com.aknipey.pacelab",
+  "appName": "Pacelab",
+  "webDir": "dist",
+  "ios": { "contentInset": "never", "backgroundColor": "#0b0c0b" }
+}

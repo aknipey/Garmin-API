@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Activity, CalendarDays, Database, Flame, FlaskConical, HeartPulse, LayoutDashboard, ShieldPlus, ListChecks, Timer, TrendingUp } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useApi } from "@/lib/api";
+import { getServer, isNative, useApi } from "@/lib/api";
 import { navigate, useRoute } from "@/lib/router";
 import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,7 @@ import DataPage from "@/pages/Data";
 import Race from "@/pages/Race";
 import Plan from "@/pages/Plan";
 import Health from "@/pages/Health";
+import Connect from "@/pages/Connect";
 
 const NAV = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
@@ -47,8 +48,17 @@ function Logo() {
 
 export default function App() {
   const route = useRoute();
-  const { data: status, reload } = useApi<Status>("/api/status");
+  const [server, setServerState] = React.useState(getServer);
+  const needsServer = isNative && !server;
+  const { data: status, error: statusError, reload } = useApi<Status>(needsServer ? null : "/api/status");
   const page = route.page;
+
+  if (isNative && (needsServer || (statusError && !status))) {
+    return <Connect error={statusError} onConnected={() => {
+      setServerState(getServer());
+      reload();
+    }} />;
+  }
 
   let content: React.ReactNode;
   if (status && !status.has_data && page !== "data") {
@@ -135,7 +145,7 @@ export default function App() {
           </aside>
 
           {/* Mobile top bar */}
-          <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur lg:hidden">
+          <header className="sticky top-0 z-30 border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
             <div className="flex items-center justify-between px-4 py-3">
               <Logo />
             </div>
@@ -156,7 +166,7 @@ export default function App() {
             </nav>
           </header>
 
-          <main className="mx-auto max-w-[1360px] px-4 py-6 md:px-8 md:py-8">{content}</main>
+          <main className="mx-auto max-w-[1360px] px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-8 md:py-8">{content}</main>
         </div>
       </StatusContext.Provider>
     </TooltipProvider>

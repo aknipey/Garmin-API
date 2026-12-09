@@ -2,6 +2,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const cache = new Map<string, unknown>();
 
+/** True inside the iOS app (Capacitor). The web build talks to its own origin instead. */
+export const isNative = !!(window as any).Capacitor?.isNativePlatform?.();
+
+const SERVER_KEY = "pacelab.server";
+
+/** Backend address the iOS app calls, e.g. https://my-pc.tailnet.ts.net. Empty means same origin. */
+export function getServer(): string {
+  return isNative ? (localStorage.getItem(SERVER_KEY) ?? "") : "";
+}
+
+export function setServer(url: string) {
+  localStorage.setItem(SERVER_KEY, url.trim().replace(/\/+$/, ""));
+  cache.clear();
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -9,7 +24,7 @@ export class ApiError extends Error {
 }
 
 export async function api<T = any>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const res = await fetch(getServer() + path, {
     ...init,
     headers: init?.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json", ...init?.headers } : init?.headers,
   });

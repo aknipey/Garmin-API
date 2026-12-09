@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor/core": "^6.2.4",
+    "@capacitor/ios": "^6.2.4",
     "@radix-ui/react-select": "^2.1.2",
     "@radix-ui/react-slider": "^1.2.1",
     "@radix-ui/react-slot": "^1.1.0",
@@ -24,6 +26,7 @@
     "tailwind-merge": "^2.5.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "^6.2.4",
     "@tailwindcss/vite": "4.0.0",
     "@types/node": "^20.17.0",
     "@types/react": "^18.3.12",

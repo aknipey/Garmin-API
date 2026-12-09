@@ -4,6 +4,8 @@
   "scripts": {
     "dev": "./dev.sh",
     "setup": "cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && cd ../frontend && npm install",
-    "sync": "cd backend && .venv/bin/python -m app.cli sync"
+    "sync": "cd backend && .venv/bin/python -m app.cli sync",
+    "build": "cd frontend && npm run build",
+    "serve": "npm run build && cd backend && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000"
   }
 }
